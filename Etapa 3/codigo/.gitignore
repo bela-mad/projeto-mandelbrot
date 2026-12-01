@@ -1,0 +1,11 @@
+*.exe
+*.obj
+*.lib
+*.exp
+*.bin
+*.ppm
+__pycache__/
+saida_cuda/
+
+/coleta_*/
+/coleta_*.zip

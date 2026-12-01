@@ -1,0 +1,11 @@
+cena,w,h,max_iter,rep,total_s
+vista_completa,4096,4096,1000,1,6.829763400
+vista_completa,4096,4096,1000,2,6.918638000
+vista_completa,4096,4096,1000,3,6.893773100
+vista_completa,4096,4096,1000,4,6.868961800
+vista_completa,4096,4096,1000,5,6.936942900
+vale_cavalos_marinhos,4096,4096,5000,1,3.066133900
+vale_cavalos_marinhos,4096,4096,5000,2,3.036273900
+vale_cavalos_marinhos,4096,4096,5000,3,3.041327300
+vale_cavalos_marinhos,4096,4096,5000,4,3.053813600
+vale_cavalos_marinhos,4096,4096,5000,5,3.101752700

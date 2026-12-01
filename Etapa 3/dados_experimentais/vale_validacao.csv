@@ -1,0 +1,2 @@
+cena,w,h,max_iter,bx,by,gx,gy,rep,kernel_s,d2h_s,total_s,h2d_matriz_s,escrita_s,flb_blocos,u_warp_proxy,ocupacao_teorica,sms,validacao_exata,init_s,aloc_s
+vale_cavalos_marinhos,4096,4096,5000,32,8,128,512,1,0.246063110,0.005154944,0.251271300,0,1.186038800,58.320383012,0.513818115,1.000000000,34,1,0.126968700,0.004883400

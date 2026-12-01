@@ -1,0 +1,36 @@
+
+Name                                            NumberOfCores NumberOfLogicalProcessors
+----                                            ------------- -------------------------
+AMD Ryzen 5 3600X 6-Core Processor                          6                        12
+
+
+
+
+RAM_GiB : 31,9
+
+
+
+
+
+Caption     : Microsoft Windows 11 Pro
+Version     : 10.0.26200
+BuildNumber : 26200
+
+
+
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 2060 SUPER, 621.14, 8192 MiB
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Sun_Oct_12_19:25:36_Pacific_Standard_Time_2026
+Cuda compilation tools, release 13.5, V13.5.37
+Build cuda_13.5.r13.5/compiler.39125733_0
+gcc (MinGW.org GCC-6.3.0-1) 6.3.0
+Copyright (C) 2016 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Microsoft (R) C/C++ Optimizing Compiler Version 19.51.36260 for x64
+Copyright (C) Microsoft Corporation. Todos os direitos reservados.
+
+uso: cl [ option... ] filename... [ /link linkoption... ]

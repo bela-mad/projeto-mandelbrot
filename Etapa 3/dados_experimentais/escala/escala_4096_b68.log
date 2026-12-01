@@ -1,0 +1,13 @@
+GPU: NVIDIA GeForce RTX 2060 SUPER | CC 7.5 | SMs 34 | VRAM 8191 MiB
+Driver API: 13050 | Runtime: 13050 | Bloco: 8x8 | Grade: 68x1
+Registradores/thread: 44 | Ocupacao teorica: 100.00% | Inicializacao: 0.121755 s
+Alocacao host pinned + device: 0.006351 s | D2H por imagem: 67108864 bytes
+
+Cena: vista_completa
+Validacao: 0 diferentes de 16777216; erro maximo=0
+FLB por trabalho/bloco: 1.009978 | U_warp proxy: 0.963280
+Rep 1: kernel=0.318308 s | D2H=0.005141 s | total=0.323530 s | escrita=0.000000 s
+Rep 2: kernel=0.316844 s | D2H=0.005143 s | total=0.322015 s | escrita=0.000000 s
+Rep 3: kernel=0.318152 s | D2H=0.005231 s | total=0.323439 s | escrita=0.000000 s
+Rep 4: kernel=0.316894 s | D2H=0.005132 s | total=0.322059 s | escrita=0.000000 s
+Rep 5: kernel=0.316704 s | D2H=0.005143 s | total=0.321935 s | escrita=0.000000 s

@@ -1,0 +1,2 @@
+cena,w,h,max_iter,bx,by,gx,gy,rep,kernel_s,d2h_s,total_s,h2d_matriz_s,escrita_s,flb_blocos,u_warp_proxy,ocupacao_teorica,sms,validacao_exata,init_s,aloc_s
+vista_completa,4096,4096,1000,32,8,128,512,1,0.305447266,0.005142656,0.310642500,0,1.227474100,5.795054635,0.938490800,1.000000000,34,1,0.147626400,0.004614000
