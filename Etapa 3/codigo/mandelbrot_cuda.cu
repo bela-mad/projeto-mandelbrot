@@ -5,7 +5,7 @@
  * nvcc -O3 --fmad=false -Xcompiler=/fp:strict mandelbrot_cuda.cu -o mandelbrot_cuda.exe
  * Uso: mandelbrot_cuda [W H BX BY REP] [--cena vista|vale|custo|espiral|todas]
  *                      [--verificar] [--sem-saida] [--csv arquivo.csv] [--blocos N]
- * O valor de escape e o indice i (base zero), como nos codigos anteriores.
+ * A primeira iteração tem índice zero. Se o ponto não escapar, o valor gravado é o limite de iterações.
  */
 #include <cuda_runtime.h>
 #include <stdio.h>
@@ -48,7 +48,7 @@ static void falha(const char *msg) {
   exit(EXIT_FAILURE);
 }
 
-/* A mesma ordem das operacoes da referencia; compilacao sem contracao FMA. */
+/* A CPU e a GPU usam a mesma sequência de operações. A compilação desativa a fusão de multiplicação e soma (FMA). */
 __host__ __device__ static int32_t escape(double cr, double ci, int limite) {
   double zr = 0.0, zi = 0.0;
   for (int i = 0; i < limite; ++i) {
@@ -72,7 +72,7 @@ __global__ void mandelbrot_kernel(int32_t *imagem, int w, int h, int limite, dou
   imagem[(size_t)py * w + px] = escape(cr, ci, limite);
 }
 
-/* Cada bloco lancado percorre os tiles com passo igual ao numero de blocos. */
+/* Cada bloco percorre trechos da imagem com passo igual ao número de blocos lançados. */
 __global__ void mandelbrot_blocos_fixos(int32_t *imagem, int w, int h, Cena c, unsigned int tiles_x, size_t total_tiles) {
   for (size_t tile = blockIdx.x; tile < total_tiles; tile += gridDim.x) {
 
@@ -96,7 +96,7 @@ static void lancar(int32_t *imagem, int w, int h, Cena c, dim3 bloco, dim3 tiles
   }
 }
 
-/* CPU usada apenas para validacao; este tempo NAO e o baseline oficial anterior. */
+/* Recalcula as contagens na CPU para verificar cada pixel da matriz produzida pela GPU. */
 static void validar(const int32_t *imagem, int w, int h, Cena c) {
   size_t diferentes = 0;
   long long erro_max = 0;
@@ -114,14 +114,13 @@ static void validar(const int32_t *imagem, int w, int h, Cena c) {
     }
   }
   printf("Validacao: %zu diferentes de %zu; erro maximo=%lld\n", diferentes, (size_t)w * h, erro_max);
-  /* Exige igualdade exata; a tolerancia do enunciado requer justificativa externa. */
   if (diferentes)
-    falha("Validacao exata falhou. Nao use estes tempos no ranking sem investigar.");
+    falha("As contagens da GPU diferem das contagens da CPU.");
 }
 
-/* Proxies de trabalho, calculados no host FORA das medicoes CUDA.
- * C_bloco = soma de iteracoes realmente executadas; F = max(C)/media(C).
- * U = soma(iteracoes)/(32*soma(maximo de cada warp)); nao e ocupacao medida.
+/* Estimativas de carga calculadas na CPU, fora do intervalo de medição.
+ * F divide a maior carga de um bloco pela carga média, em iterações.
+ * U divide o total de iterações por 32 vezes a soma dos máximos de cada warp.
  */
 static void carga(const int32_t *a, int w, int h, int limite, dim3 b, dim3 g, int blocos_fixos, double *fator, double *utilizacao) {
   double soma = 0, maior = 0, capacidade = 0;
@@ -329,7 +328,7 @@ int main(int argc, char **argv) {
     Cena c = cenas[s];
     printf("\nCena: %s\n", c.nome);
     fflush(stdout);
-    /* Aquecimento, copia, validacao e diagnostico excluidos das repeticoes. */
+    /* O aquecimento, a cópia para verificação e a análise de carga antecedem as repetições cronometradas. */
     lancar(device, w, h, c, bloco, grade, blocos_fixos);
     CUDA(cudaGetLastError());
     CUDA(cudaDeviceSynchronize());
@@ -339,7 +338,7 @@ int main(int argc, char **argv) {
     double flb, u;
     carga(host, w, h, c.limite, bloco, grade, blocos_fixos, &flb, &u);
     printf("FLB por trabalho/bloco: %.6f | U_warp proxy: %.6f\n", flb, u);
-    /* Reaquece depois da validacao CPU, que pode demorar varios segundos. */
+    /* Repete o aquecimento após a análise de carga na CPU. */
     lancar(device, w, h, c, bloco, grade, blocos_fixos);
     CUDA(cudaGetLastError());
     CUDA(cudaDeviceSynchronize());
