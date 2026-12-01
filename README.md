@@ -2,20 +2,22 @@
 
 Projeto desenvolvido para a disciplina **DEC107 – Processamento Paralelo**, do curso de Ciência da Computação da Universidade Estadual de Santa Cruz (UESC).
 
-O projeto compara implementações do conjunto de Mandelbrot em C, analisando tempo de execução, speedup, eficiência e balanceamento de carga.
+O projeto compara implementações sequencial e paralelas do conjunto de Mandelbrot em CPU e GPU, analisando tempo de execução, speedup, eficiência e balanceamento de carga.
 
 - **Etapa 1 — OpenMP:** paralelismo em memória compartilhada.
 - **Etapa 2 — MPI:** paralelismo em memória distribuída, com distribuição por blocos e cíclica de linhas.
+- **Etapa 3 — CUDA:** paralelismo em GPU, com análise da configuração dos blocos e da divergência entre threads de um warp.
 
 **Autoras:** Alícia Oliveira Araújo e Isabela Madureira Argolo
 
 ## Implementações
 
-O projeto possui três versões principais:
+O projeto possui quatro versões principais:
 
 - [`Etapa 1/mandelbrot_sequencial.c`](Etapa%201/mandelbrot_sequencial.c): implementação sequencial em C;
 - [`Etapa 1/mandelbrot_openmp.c`](Etapa%201/mandelbrot_openmp.c): implementação paralela utilizando OpenMP;
-- [`Etapa 2/mandelbrot_mpi.c`](Etapa%202/mandelbrot_mpi.c): implementação paralela utilizando MPI.
+- [`Etapa 2/mandelbrot_mpi.c`](Etapa%202/mandelbrot_mpi.c): implementação paralela utilizando MPI;
+- [`Etapa 3/codigo/mandelbrot_cuda.cu`](Etapa%203/codigo/mandelbrot_cuda.cu): implementação paralela utilizando CUDA.
 
 Os programas geram quatro representações do conjunto:
 
@@ -24,15 +26,17 @@ Os programas geram quatro representações do conjunto:
 3. Mapa de custo computacional;
 4. Zoom em uma região com formação em espiral.
 
-Os arquivos gerados ficam em `saida/` nas versões da etapa 1 e em `saida_mpi/` na versão MPI, dentro da pasta de execução. A implementação MPI mantém o cálculo por pixel, sem otimização por simetria.
+Os arquivos gerados ficam em `saida/` nas versões da etapa 1, em `saida_mpi/` na versão MPI e em `saida_cuda/` na versão CUDA, dentro da pasta de execução. A implementação MPI mantém o cálculo por pixel, sem otimização por simetria.
 
 ## Requisitos
 
-Os comandos abaixo são para o terminal PowerShell, que pode ser utilizado dentro do VS Code.
+Os comandos das etapas 1 e 2 são para o terminal PowerShell, que pode ser utilizado dentro do VS Code.
 
 - GCC de 64 bits, com suporte a OpenMP para a etapa 1 e para os testes comparativos;
 - Microsoft MPI Runtime e Microsoft MPI SDK para a etapa 2;
-- comandos `gcc` e `mpiexec` disponíveis no terminal.
+- comandos `gcc` e `mpiexec` disponíveis no terminal;
+- GPU NVIDIA compatível, driver, CUDA Toolkit e compilador C++ do Visual Studio (MSVC) para a etapa 3;
+- Python 3 para executar os scripts de coleta e comparação da etapa 3.
 
 ## Etapa 1 — Sequencial e OpenMP
 
@@ -204,8 +208,58 @@ A versão MPI gera:
 
 Os arquivos ficam em `saida_mpi/`. A escrita é medida separadamente do tempo de cálculo com coleta.
 
+## Etapa 3 — CUDA
+
+Nesta etapa, cada thread calcula a contagem de iterações de um pixel. As threads são organizadas em blocos bidimensionais, e a matriz de contagens é copiada da GPU para a CPU ao final do cálculo. Como os pixels podem exigir números diferentes de iterações, o formato do bloco influencia a distribuição do trabalho entre as threads de um mesmo warp.
+
+### Compilação
+
+No Windows, abra o **x64 Native Tools Command Prompt for VS**. A partir da raiz do repositório, entre na pasta do código e compile a versão CUDA:
+
+```bat
+cd "Etapa 3\codigo"
+nvcc -O3 --fmad=false -Xcompiler=/fp:strict mandelbrot_cuda.cu -o mandelbrot_cuda.exe
+```
+
+### Execução e resolução
+
+Para executar a vista completa em `4096 × 4096`, com blocos de `32 × 8` threads e cinco repetições:
+
+```bat
+mandelbrot_cuda.exe 4096 4096 32 8 5 --cena vista --verificar --csv vista.csv
+```
+
+Os cinco argumentos indicam, nessa ordem, a largura e a altura da imagem, a largura e a altura do bloco e o número de repetições. Para executar o Vale dos Cavalos-Marinhos, use `--cena vale`. A opção `--verificar` compara a matriz obtida no aquecimento com o cálculo na CPU.
+
+### Balanceamento de carga e transferência
+
+O programa registra o tempo do kernel, o tempo de cópia da matriz para a CPU e o tempo total até o retorno dos dados. A distribuição de carga é analisada pelo número de iterações por bloco e por uma estimativa da fração de trabalho útil das threads de cada warp. A escrita em disco é medida separadamente.
+
+### Testes da etapa 3
+
+Os experimentos incluíram:
+
+- verificação das matrizes da vista completa e do vale por comparação com os arquivos binários da versão sequencial;
+- comparação dos blocos `8 × 8`, `16 × 16`, `32 × 4`, `32 × 8` e `32 × 16`;
+- cálculo do speedup em relação ao sequencial da mesma máquina e da eficiência por multiprocessador da GPU;
+- testes de escalabilidade em uma única GPU, variando o número de blocos lançados com `--blocos`. Na análise forte, a resolução permaneceu em `4096 × 4096`. Na análise fraca, a resolução e a quantidade de blocos aumentaram mantendo constante a média de pixels por bloco.
+
+Cada configuração de desempenho foi executada cinco vezes após aquecimento, utilizando a mediana dos tempos para a análise. Para repetir a coleta completa, execute na pasta `Etapa 3/codigo`:
+
+```bat
+python coletar_etapa3.py
+```
+
+### Saídas
+
+Na execução direta, as imagens `.ppm` e as matrizes `.bin` ficam em `saida_cuda/`. O arquivo indicado por `--csv` contém as medições de cada repetição. A coleta completa gera uma pasta e um ZIP com os resultados e o registro do ambiente.
+
+Os comandos de cada teste estão no [README da etapa 3](Etapa%203/codigo/README.md). Os resultados são discutidos no [relatório CUDA](Etapa%203/relatorio_etapa3_cuda.pdf).
+
 ## Nota de Transparência sobre o Uso de IA
 
-Este projeto contou com o auxílio do **ChatGPT** como ferramenta de apoio na revisão do código, na preparação e correção do script de testes, na geração de gráficos e na revisão da escrita do relatório.
+Este projeto contou com o auxílio do **ChatGPT** como ferramenta de apoio na revisão do código, na adaptação do kernel CUDA para os testes de escalabilidade, na preparação e correção dos scripts de testes, na geração de gráficos e na revisão da escrita dos relatórios.
 
 Todo o conteúdo produzido ou modificado com auxílio da ferramenta foi revisado, testado e validado pelas autoras. As autoras assumem total responsabilidade pela correção lógica do código, precisão dos resultados apresentados e integridade acadêmica do material entregue.
+
+Alícia Oliveira Araújo e Isabela Madureira Argolo - 01 de dezembro de 2026
